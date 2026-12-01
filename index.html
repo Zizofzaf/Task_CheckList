@@ -325,7 +325,7 @@
 
         </section>
       </div>
-      
+
       <!-- EXAM VIEW -->
       <section
         id="exams-view"
@@ -755,7 +755,224 @@
     </form>
 
   </dialog>
+  <!-- ADD / EDIT EXAM DIALOG -->
+  <dialog
+    id="exam-dialog"
+    class="task-dialog"
+    aria-labelledby="exam-dialog-title"
+  >
 
+    <form
+      id="exam-form"
+      class="dialog-content"
+      autocomplete="off"
+    >
+
+      <div class="dialog-header">
+
+        <div>
+          <span class="eyebrow dialog-eyebrow">
+            EXAM DETAILS
+          </span>
+
+          <h2 id="exam-dialog-title">
+            Add exam
+          </h2>
+        </div>
+
+        <button
+          id="close-exam-dialog"
+          class="icon-button"
+          type="button"
+          aria-label="Close"
+        >
+          <svg class="icon">
+            <use href="#i-close"></use>
+          </svg>
+        </button>
+
+      </div>
+
+
+      <div class="form-grid">
+
+        <label class="form-field full">
+          <span>
+            Subject
+            <span class="required">*</span>
+          </span>
+
+          <select
+            id="exam-subject"
+            required
+          >
+            <option value="" disabled selected>
+              Choose a subject
+            </option>
+
+            <option value="CCSB3133">
+              Critical Infrastructure Security
+            </option>
+
+            <option value="CCSB4122">
+              Information Security Management
+            </option>
+
+            <option value="CCSB5213">
+              Malware Analysis
+            </option>
+
+            <option value="CCSB5223">
+              Computer Forensics
+            </option>
+
+            <option value="CEG3433">
+              Project 1
+            </option>
+
+            <option value="CSNB4133">
+              Artificial Intelligence
+            </option>
+
+            <option value="CSNB4423">
+              Parallel Computing
+            </option>
+          </select>
+        </label>
+
+
+        <label class="form-field full">
+          <span>
+            Exam name
+            <span class="required">*</span>
+          </span>
+
+          <input
+            id="exam-name"
+            type="text"
+            maxlength="120"
+            required
+            value="Final Exam"
+            placeholder="e.g. Final Exam"
+          >
+        </label>
+
+
+        <label class="form-field full">
+          <span>
+            Exam date
+            <span class="required">*</span>
+          </span>
+
+          <input
+            id="exam-date"
+            type="date"
+            required
+          >
+        </label>
+
+
+        <label class="form-field">
+          <span>
+            Start time
+            <span class="required">*</span>
+          </span>
+
+          <input
+            id="exam-start-time"
+            type="time"
+            required
+          >
+        </label>
+
+
+        <label class="form-field">
+          <span>
+            End time
+            <span class="optional">
+              optional
+            </span>
+          </span>
+
+          <input
+            id="exam-end-time"
+            type="time"
+          >
+        </label>
+
+
+        <label class="form-field full">
+          <span>
+            Venue
+            <span class="optional">
+              optional
+            </span>
+          </span>
+
+          <input
+            id="exam-venue"
+            type="text"
+            maxlength="200"
+            placeholder="e.g. Examination Hall"
+          >
+        </label>
+
+
+        <label class="form-field full">
+          <span>
+            Notes
+            <span class="optional">
+              optional
+            </span>
+          </span>
+
+          <textarea
+            id="exam-notes"
+            rows="3"
+            maxlength="1500"
+            placeholder="Anything important to remember…"
+          ></textarea>
+        </label>
+
+      </div>
+
+
+      <div
+        id="exam-form-error"
+        class="form-error"
+        role="alert"
+        hidden
+      ></div>
+
+
+      <div class="dialog-actions">
+
+        <button
+          id="cancel-exam-dialog"
+          class="secondary-button"
+          type="button"
+        >
+          Cancel
+        </button>
+
+
+        <button
+          id="save-exam"
+          class="primary-button"
+          type="submit"
+        >
+          Save exam
+
+          <svg class="icon">
+            <use href="#i-arrow"></use>
+          </svg>
+        </button>
+
+      </div>
+
+    </form>
+
+  </dialog>
 
   <!-- TOAST -->
   <div

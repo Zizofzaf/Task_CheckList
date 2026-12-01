@@ -76,6 +76,7 @@ let toastTimer = null;
 let lastCompleted = null;
 let currentView = 'tasks';
 let exams = [];
+let editingExamId = null;
 let deviceKey = '';
 
 
@@ -84,6 +85,12 @@ const dialog =
 
 const form =
   $('task-form');
+
+const examDialog =
+  $('exam-dialog');
+
+const examForm =
+  $('exam-form');
 
 
 // =====================================================
@@ -1341,6 +1348,824 @@ async function loadTasks() {
   render();
 }
 
+// =====================================================
+// EXAMS
+// =====================================================
+
+function normalizeExam(row) {
+
+  const subjectCode =
+    Object.hasOwn(
+      subjects,
+      row.subject
+    )
+      ? row.subject
+      : reverseSubjects[
+          row.subject
+        ] || row.subject;
+
+
+  return {
+    id:
+      String(row.id),
+
+    subject_code:
+      subjectCode,
+
+    exam_name:
+      row.exam_name ||
+      'Final Exam',
+
+    exam_date:
+      row.exam_date,
+
+    start_time:
+      row.start_time,
+
+    end_time:
+      row.end_time || '',
+
+    venue:
+      row.venue || '',
+
+    notes:
+      row.notes || '',
+  };
+}
+
+
+function examDateTime(exam) {
+
+  return (
+    `${exam.exam_date}` +
+    `T${exam.start_time}`
+  );
+}
+
+
+function formatExamDate(exam) {
+
+  const date =
+    new Date(
+      `${exam.exam_date}T${exam.start_time}:00`
+    );
+
+
+  return date.toLocaleDateString(
+    'en-MY',
+    {
+      weekday:
+        'short',
+
+      day:
+        'numeric',
+
+      month:
+        'short',
+
+      year:
+        'numeric',
+    }
+  );
+}
+
+
+function formatExamTime(time) {
+
+  if (!time) {
+    return '';
+  }
+
+
+  const date =
+    new Date(
+      `2000-01-01T${time}:00`
+    );
+
+
+  return date.toLocaleTimeString(
+    'en-MY',
+    {
+      hour:
+        'numeric',
+
+      minute:
+        '2-digit',
+    }
+  );
+}
+
+
+// =====================================================
+// LOAD EXAMS
+// =====================================================
+
+async function loadExams() {
+
+  const list =
+    $('exam-list');
+
+
+  list.replaceChildren(
+    make(
+      'div',
+      'loading-state',
+      'Loading exam schedule…'
+    )
+  );
+
+
+  try {
+
+    const data =
+      await api(
+        '/exams',
+        {
+          method:
+            'GET',
+        }
+      );
+
+
+    exams =
+      (
+        data.exams ||
+        []
+      ).map(
+        normalizeExam
+      );
+
+
+    renderExams();
+
+  } catch (error) {
+
+    list.replaceChildren(
+      make(
+        'div',
+        'error-state',
+        `Could not load exams: ${error.message}`
+      )
+    );
+  }
+}
+
+
+// =====================================================
+// RENDER EXAMS
+// =====================================================
+
+function renderExams() {
+
+  const list =
+    $('exam-list');
+
+
+  list.replaceChildren();
+
+
+  $('exam-count')
+    .textContent =
+      exams.length;
+
+
+  if (
+    !exams.length
+  ) {
+
+    const empty =
+      make(
+        'div',
+        'empty-state'
+      );
+
+
+    const visual =
+      make(
+        'div',
+        'empty-icon'
+      );
+
+
+    visual.append(
+      svg(
+        'calendar'
+      )
+    );
+
+
+    empty.append(
+
+      visual,
+
+      make(
+        'h3',
+        '',
+        'No exams added yet.'
+      ),
+
+      make(
+        'p',
+        '',
+        'Your exam schedule will appear here.'
+      )
+    );
+
+
+    list.append(
+      empty
+    );
+
+
+    return;
+  }
+
+
+  const sorted =
+    [...exams].sort(
+      (a, b) =>
+        examDateTime(a)
+          .localeCompare(
+            examDateTime(b)
+          )
+    );
+
+
+  for (
+    const exam
+    of sorted
+  ) {
+
+    const card =
+      make(
+        'article',
+        'exam-card'
+      );
+
+
+    const accent =
+      make(
+        'div',
+        'exam-accent'
+      );
+
+
+    const main =
+      make(
+        'div',
+        'exam-card-main'
+      );
+
+
+    const label =
+      make(
+        'span',
+        'exam-label',
+        exam.exam_name
+      );
+
+
+    const title =
+      make(
+        'h3',
+        'exam-title',
+
+        subjects[
+          exam.subject_code
+        ] ||
+        exam.subject_code
+      );
+
+
+    const code =
+      make(
+        'span',
+        'exam-subject-code',
+        exam.subject_code
+      );
+
+
+    main.append(
+      label,
+      title,
+      code
+    );
+
+
+    if (
+      exam.notes
+    ) {
+
+      main.append(
+        make(
+          'p',
+          'exam-notes',
+          exam.notes
+        )
+      );
+    }
+
+
+    const details =
+      make(
+        'div',
+        'exam-details'
+      );
+
+
+    const date =
+      make(
+        'div',
+        'exam-detail-row'
+      );
+
+
+    date.append(
+      make(
+        'span',
+        'exam-detail-label',
+        'DATE'
+      ),
+
+      make(
+        'strong',
+        '',
+        formatExamDate(
+          exam
+        )
+      )
+    );
+
+
+    const time =
+      make(
+        'div',
+        'exam-detail-row'
+      );
+
+
+    let timeText =
+      formatExamTime(
+        exam.start_time
+      );
+
+
+    if (
+      exam.end_time
+    ) {
+
+      timeText +=
+        ` – ${formatExamTime(
+          exam.end_time
+        )}`;
+    }
+
+
+    time.append(
+      make(
+        'span',
+        'exam-detail-label',
+        'TIME'
+      ),
+
+      make(
+        'strong',
+        '',
+        timeText
+      )
+    );
+
+
+    details.append(
+      date,
+      time
+    );
+
+
+    if (
+      exam.venue
+    ) {
+
+      const venue =
+        make(
+          'div',
+          'exam-detail-row'
+        );
+
+
+      venue.append(
+        make(
+          'span',
+          'exam-detail-label',
+          'VENUE'
+        ),
+
+        make(
+          'strong',
+          '',
+          exam.venue
+        )
+      );
+
+
+      details.append(
+        venue
+      );
+    }
+
+
+    const right =
+      make(
+        'div',
+        'exam-card-right'
+      );
+
+
+    const remaining =
+      timeRemaining(
+        examDateTime(
+          exam
+        )
+      );
+
+
+    const countdown =
+      make(
+        'span',
+        `exam-countdown ${remaining.tone}`,
+        remaining.text
+      );
+
+
+    const actions =
+      make(
+        'div',
+        'card-actions'
+      );
+
+
+    const edit =
+      make(
+        'button',
+        'icon-button'
+      );
+
+
+    edit.type =
+      'button';
+
+    edit.title =
+      'Edit exam';
+
+    edit.append(
+      svg(
+        'pencil'
+      )
+    );
+
+
+    edit.addEventListener(
+      'click',
+      () =>
+        openExamDialog(
+          exam
+        )
+    );
+
+
+    const remove =
+      make(
+        'button',
+        'icon-button danger'
+      );
+
+
+    remove.type =
+      'button';
+
+    remove.title =
+      'Delete exam';
+
+    remove.append(
+      svg(
+        'trash'
+      )
+    );
+
+
+    remove.addEventListener(
+      'click',
+      () =>
+        deleteExam(
+          exam.id
+        )
+    );
+
+
+    actions.append(
+      edit,
+      remove
+    );
+
+
+    right.append(
+      countdown,
+      actions
+    );
+
+
+    card.append(
+      accent,
+      main,
+      details,
+      right
+    );
+
+
+    list.append(
+      card
+    );
+  }
+}
+
+
+// =====================================================
+// OPEN EXAM DIALOG
+// =====================================================
+
+function openExamDialog(
+  exam = null
+) {
+
+  examForm.reset();
+
+
+  editingExamId =
+    exam
+      ? exam.id
+      : null;
+
+
+  $('exam-dialog-title')
+    .textContent =
+      exam
+        ? 'Edit exam'
+        : 'Add exam';
+
+
+  $('save-exam')
+    .firstChild
+    .textContent =
+      exam
+        ? 'Save changes '
+        : 'Save exam ';
+
+
+  $('exam-form-error')
+    .hidden =
+      true;
+
+
+  if (
+    exam
+  ) {
+
+    $('exam-subject').value =
+      exam.subject_code;
+
+    $('exam-name').value =
+      exam.exam_name;
+
+    $('exam-date').value =
+      exam.exam_date;
+
+    $('exam-start-time').value =
+      exam.start_time;
+
+    $('exam-end-time').value =
+      exam.end_time;
+
+    $('exam-venue').value =
+      exam.venue;
+
+    $('exam-notes').value =
+      exam.notes;
+
+  } else {
+
+    $('exam-name').value =
+      'Final Exam';
+  }
+
+
+  examDialog.showModal();
+}
+
+
+// =====================================================
+// SAVE EXAM
+// =====================================================
+
+examForm.addEventListener(
+  'submit',
+
+  async event => {
+
+    event.preventDefault();
+
+
+    const save =
+      $('save-exam');
+
+
+    const payload = {
+
+      subject:
+        $('exam-subject')
+          .value,
+
+      exam_name:
+        $('exam-name')
+          .value
+          .trim(),
+
+      exam_date:
+        $('exam-date')
+          .value,
+
+      start_time:
+        $('exam-start-time')
+          .value,
+
+      end_time:
+        $('exam-end-time')
+          .value,
+
+      venue:
+        $('exam-venue')
+          .value
+          .trim(),
+
+      notes:
+        $('exam-notes')
+          .value
+          .trim(),
+    };
+
+
+    if (
+      !payload.subject ||
+      !payload.exam_name ||
+      !payload.exam_date ||
+      !payload.start_time
+    ) {
+
+      $('exam-form-error')
+        .textContent =
+          'Please complete the required exam details.';
+
+
+      $('exam-form-error')
+        .hidden =
+          false;
+
+
+      return;
+    }
+
+
+    save.disabled =
+      true;
+
+
+    try {
+
+      const editing =
+        editingExamId !==
+        null;
+
+
+      const path =
+        editing
+
+          ? `/exams/${encodeURIComponent(
+              editingExamId
+            )}`
+
+          : '/exams';
+
+
+      await api(
+        path,
+        {
+          method:
+            editing
+              ? 'PATCH'
+              : 'POST',
+
+          body:
+            JSON.stringify(
+              payload
+            ),
+        }
+      );
+
+
+      editingExamId =
+        null;
+
+
+      examDialog.close();
+
+
+      await loadExams();
+
+
+      toast(
+        editing
+          ? 'Exam updated.'
+          : 'Exam added.'
+      );
+
+    } catch (error) {
+
+      $('exam-form-error')
+        .textContent =
+          `Could not save exam: ${error.message}`;
+
+
+      $('exam-form-error')
+        .hidden =
+          false;
+
+    } finally {
+
+      save.disabled =
+        false;
+    }
+  }
+);
+
+
+// =====================================================
+// DELETE EXAM
+// =====================================================
+
+async function deleteExam(
+  id
+) {
+
+  const exam =
+    exams.find(
+      item =>
+        item.id ===
+        id
+    );
+
+
+  if (
+    !exam ||
+    !window.confirm(
+      `Delete "${exam.exam_name} - ${
+        subjects[
+          exam.subject_code
+        ] ||
+        exam.subject_code
+      }"?`
+    )
+  ) {
+
+    return;
+  }
+
+
+  try {
+
+    await api(
+      `/exams/${encodeURIComponent(
+        id
+      )}`,
+      {
+        method:
+          'DELETE',
+      }
+    );
+
+
+    await loadExams();
+
+
+    toast(
+      'Exam deleted.'
+    );
+
+  } catch (error) {
+
+    toast(
+      `Could not delete exam: ${error.message}`
+    );
+  }
+}
 
 // =====================================================
 // COMPLETE TASK
@@ -2407,6 +3232,49 @@ async function initialize() {
   }
 }
 // =====================================================
+// EXAM DIALOG EVENTS
+// =====================================================
+
+$('open-add-exam')
+  .addEventListener(
+    'click',
+    () =>
+      openExamDialog()
+  );
+
+
+$('close-exam-dialog')
+  .addEventListener(
+    'click',
+    () =>
+      examDialog.close()
+  );
+
+
+$('cancel-exam-dialog')
+  .addEventListener(
+    'click',
+    () =>
+      examDialog.close()
+  );
+
+
+examDialog.addEventListener(
+  'click',
+
+  event => {
+
+    if (
+      event.target ===
+      examDialog
+    ) {
+
+      examDialog.close();
+    }
+  }
+);
+
+// =====================================================
 // TAB EVENTS
 // =====================================================
 
@@ -2425,11 +3293,15 @@ $('tab-tasks')
 $('tab-exams')
   .addEventListener(
     'click',
-    () => {
+
+    async () => {
 
       switchView(
         'exams'
       );
+
+
+      await loadExams();
     }
   );
 
@@ -2453,7 +3325,17 @@ initialize();
 setInterval(
   () => {
 
-    render();
+    if (
+      currentView ===
+      'tasks'
+    ) {
+
+      render();
+
+    } else {
+
+      renderExams();
+    }
 
   },
   60000
