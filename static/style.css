@@ -2627,3 +2627,251 @@ html[data-theme="dark"]
       none !important;
   }
 }
+/* =====================================================
+   VIEW TABS
+   ===================================================== */
+
+.view-tabs {
+  display: flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  width: fit-content;
+
+  margin-top: 34px;
+
+  padding: 5px;
+
+  border-radius: 12px;
+
+  background: #eef0f6;
+
+  border: 1px solid #e5e7ef;
+}
+
+
+.view-tab {
+  border: 0;
+
+  background: transparent;
+
+  color: #888d9e;
+
+  border-radius: 9px;
+
+  padding: 9px 15px;
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  transition:
+    background .16s ease,
+    color .16s ease,
+    box-shadow .16s ease;
+}
+
+
+.view-tab:hover {
+  color: var(--ink);
+}
+
+
+.view-tab.active {
+  background: #ffffff;
+
+  color: var(--ink);
+
+  box-shadow:
+    0 3px 10px
+    rgba(35, 37, 62, .07);
+}
+
+
+/* =====================================================
+   EXAM PAGE
+   ===================================================== */
+
+.exam-view {
+  min-height: 550px;
+}
+
+
+.exam-view[hidden],
+#tasks-view[hidden] {
+  display: none;
+}
+
+
+.exam-intro {
+  padding:
+    74px 0 55px;
+}
+
+
+.exam-heading-row {
+  display: flex;
+
+  align-items: end;
+
+  justify-content:
+    space-between;
+
+  gap: 25px;
+}
+
+
+.exam-heading-row h1 {
+  margin:
+    20px 0 13px;
+
+  font-size:
+    clamp(
+      36px,
+      5vw,
+      52px
+    );
+
+  font-weight:
+    780;
+
+  letter-spacing:
+    -2.5px;
+
+  line-height:
+    1.06;
+}
+
+
+.exam-heading-row h1 span {
+  color:
+    var(--accent);
+}
+
+
+.exam-heading-row p {
+  color:
+    #8a8d9e;
+
+  font-size:
+    14px;
+
+  line-height:
+    1.6;
+
+  margin:
+    0;
+}
+
+
+.exam-section {
+  margin-bottom:
+    90px;
+}
+
+
+.exam-list {
+  display:
+    grid;
+
+  gap: 13px;
+}
+
+
+/* =====================================================
+   DARK MODE - TABS
+   ===================================================== */
+
+html[data-theme="dark"]
+.view-tabs {
+  background: #181b24;
+
+  border-color: #292e3b;
+}
+
+
+html[data-theme="dark"]
+.view-tab {
+  color: #8e95a7;
+}
+
+
+html[data-theme="dark"]
+.view-tab:hover {
+  color: #e7e9ef;
+}
+
+
+html[data-theme="dark"]
+.view-tab.active {
+  background: #282443;
+
+  color: #b5aeff;
+
+  box-shadow:
+    none;
+}
+
+
+html[data-theme="dark"]
+.exam-heading-row p {
+  color: #969daf;
+}
+
+
+/* =====================================================
+   MOBILE TABS
+   ===================================================== */
+
+@media (max-width: 740px) {
+
+  .view-tabs {
+    margin-top:
+      22px;
+
+    width:
+      100%;
+  }
+
+
+  .view-tab {
+    flex:
+      1;
+
+    padding:
+      10px 8px;
+  }
+
+
+  .exam-intro {
+    padding:
+      50px 0 40px;
+  }
+
+
+  .exam-heading-row {
+    align-items:
+      flex-start;
+
+    flex-direction:
+      column;
+  }
+
+
+  .exam-heading-row h1 {
+    font-size:
+      39px;
+
+    letter-spacing:
+      -2px;
+  }
+
+
+  .exam-heading-row
+  .primary-button {
+    width:
+      100%;
+  }
+}

@@ -201,105 +201,225 @@
 
 
     <main class="content">
+      <!-- MAIN NAVIGATION -->
+      <nav class="view-tabs" aria-label="Checklist views">
+
+        <button
+          id="tab-tasks"
+          class="view-tab active"
+          type="button"
+          data-view="tasks"
+          aria-selected="true"
+        >
+          Tasks
+        </button>
+
+        <button
+          id="tab-exams"
+          class="view-tab"
+          type="button"
+          data-view="exams"
+          aria-selected="false"
+        >
+          Exam Schedule
+        </button>
+
+      </nav>
 
       <!-- HERO -->
-      <div class="intro">
+      <div id="tasks-view"></div>
+        <div class="intro">
 
-        <div class="eyebrow">
-          <span class="eyebrow-line"></span>
-          STAY IN YOUR FLOW
-        </div>
-
-
-        <div class="hero-row">
-
-          <div>
-
-            <h1>
-              One thing
-              <span>at a time.</span>
-            </h1>
-
-            <p>
-              Everything you need to get done,
-              all in one calm place.
-            </p>
-
+          <div class="eyebrow">
+            <span class="eyebrow-line"></span>
+            STAY IN YOUR FLOW
           </div>
 
 
-          <button
-            class="primary-button add-desktop"
-            id="open-add"
-            type="button"
-          >
+          <div class="hero-row">
 
-            <svg class="icon">
-              <use href="#i-plus"></use>
-            </svg>
+            <div>
 
-            New task
+              <h1>
+                One thing
+                <span>at a time.</span>
+              </h1>
 
-          </button>
+              <p>
+                Everything you need to get done,
+                all in one calm place.
+              </p>
+
+            </div>
+
+
+            <button
+              class="primary-button add-desktop"
+              id="open-add"
+              type="button"
+            >
+
+              <svg class="icon">
+                <use href="#i-plus"></use>
+              </svg>
+
+              New task
+
+            </button>
+
+          </div>
 
         </div>
 
-      </div>
+
+        <!-- TASK LIST -->
+        <section
+          class="task-section"
+          aria-labelledby="queue-title"
+        >
+
+          <div class="section-header">
+
+            <div class="section-heading">
+
+              <h2 id="queue-title">
+                Your queue
+              </h2>
+
+              <span
+                id="pending-count"
+                class="count-pill"
+                aria-live="polite"
+              >
+                0
+              </span>
+
+            </div>
 
 
-      <!-- TASK LIST -->
-      <section
-        class="task-section"
-        aria-labelledby="queue-title"
-      >
+            <span class="sort-label">
 
-        <div class="section-header">
+              <svg class="icon">
+                <use href="#i-calendar"></use>
+              </svg>
 
-          <div class="section-heading">
+              Sorted by deadline
 
-            <h2 id="queue-title">
-              Your queue
-            </h2>
-
-            <span
-              id="pending-count"
-              class="count-pill"
-              aria-live="polite"
-            >
-              0
             </span>
 
           </div>
 
 
-          <span class="sort-label">
+          <div
+            id="task-list"
+            class="task-list"
+            aria-live="polite"
+            aria-busy="true"
+          >
 
-            <svg class="icon">
-              <use href="#i-calendar"></use>
-            </svg>
+            <div class="loading-state">
+              Loading your tasks…
+            </div>
 
-            Sorted by deadline
+          </div>
 
-          </span>
+        </section>
+      </div>
+      <!-- EXAM VIEW -->
+      <section
+        id="exams-view"
+        class="exam-view"
+        hidden
+      >
+
+        <div class="exam-intro">
+
+          <div class="eyebrow">
+            <span class="eyebrow-line"></span>
+            EXAM SCHEDULE
+          </div>
+
+          <div class="exam-heading-row">
+
+            <div>
+
+              <h1>
+                Your exams,
+                <span>all in one place.</span>
+              </h1>
+
+              <p>
+                Fixed dates, times and venues for your upcoming exams.
+              </p>
+
+            </div>
+
+
+            <button
+              id="open-add-exam"
+              class="primary-button"
+              type="button"
+            >
+
+              <svg class="icon">
+                <use href="#i-plus"></use>
+              </svg>
+
+              Add exam
+
+            </button>
+
+          </div>
 
         </div>
 
 
-        <div
-          id="task-list"
-          class="task-list"
-          aria-live="polite"
-          aria-busy="true"
-        >
+        <div class="exam-section">
 
-          <div class="loading-state">
-            Loading your tasks…
+          <div class="section-header">
+
+            <div class="section-heading">
+
+              <h2>
+                Upcoming exams
+              </h2>
+
+              <span
+                id="exam-count"
+                class="count-pill"
+              >
+                0
+              </span>
+
+            </div>
+
+            <span class="sort-label">
+
+              <svg class="icon">
+                <use href="#i-calendar"></use>
+              </svg>
+
+              Sorted by exam date
+
+            </span>
+
+          </div>
+
+
+          <div
+            id="exam-list"
+            class="exam-list"
+          >
+
+            <div class="loading-state">
+              Loading exam schedule…
+            </div>
+
           </div>
 
         </div>
 
       </section>
-
 
       <!-- FOOTER -->
       <footer class="page-footer">

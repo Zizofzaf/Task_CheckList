@@ -74,6 +74,8 @@ let tasks = [];
 let editingId = null;
 let toastTimer = null;
 let lastCompleted = null;
+let currentView = 'tasks';
+let exams = [];
 let deviceKey = '';
 
 
@@ -2260,7 +2262,65 @@ async function connectDevice() {
     deviceKey
   );
 }
+// =====================================================
+// VIEW TABS
+// =====================================================
 
+function switchView(view) {
+
+  currentView = view;
+
+
+  const tasksView =
+    $('tasks-view');
+
+  const examsView =
+    $('exams-view');
+
+  const taskTab =
+    $('tab-tasks');
+
+  const examTab =
+    $('tab-exams');
+
+
+  const showingTasks =
+    view === 'tasks';
+
+
+  tasksView.hidden =
+    !showingTasks;
+
+  examsView.hidden =
+    showingTasks;
+
+
+  taskTab.classList.toggle(
+    'active',
+    showingTasks
+  );
+
+  examTab.classList.toggle(
+    'active',
+    !showingTasks
+  );
+
+
+  taskTab.setAttribute(
+    'aria-selected',
+    String(showingTasks)
+  );
+
+  examTab.setAttribute(
+    'aria-selected',
+    String(!showingTasks)
+  );
+
+
+  // Hide normal mobile Add Task button on exam page
+  $('mobile-add').hidden =
+    !showingTasks;
+}
 
 // =====================================================
 // INITIALIZE
@@ -2346,13 +2406,42 @@ async function initialize() {
       );
   }
 }
+// =====================================================
+// TAB EVENTS
+// =====================================================
 
+$('tab-tasks')
+  .addEventListener(
+    'click',
+    () => {
+
+      switchView(
+        'tasks'
+      );
+    }
+  );
+
+
+$('tab-exams')
+  .addEventListener(
+    'click',
+    () => {
+
+      switchView(
+        'exams'
+      );
+    }
+  );
 
 // =====================================================
 // START
 // =====================================================
 
 initializeTheme();
+
+switchView(
+  'tasks'
+);
 
 initialize();
 
